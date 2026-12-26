@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090a0f">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>TRASHSTATS</title>
+<style>
+:root{--bg:#090a0f;--panel:#13151e;--panel2:#1a1d28;--text:#f4f5f8;--muted:#9298aa;--red:#ef3348;--blue:#4169ff;--line:#282c39}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+header{padding:22px 19px 14px;position:sticky;top:0;background:rgba(9,10,15,.94);backdrop-filter:blur(16px);z-index:3;border-bottom:1px solid rgba(255,255,255,.04)}
+.brand{font-size:25px;font-weight:950;letter-spacing:1.6px}.brand span{color:var(--red)}.tag{color:var(--muted);font-size:10px;letter-spacing:2px;margin-top:3px}
+main{padding:18px 16px;max-width:680px;margin:auto}.eyebrow{font-size:11px;color:var(--red);font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
+h1{font-size:27px;margin:6px 0 16px;letter-spacing:-.7px}h2{font-size:17px;margin:23px 0 12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat,.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px}
+.stat small{color:var(--muted);font-size:12px}.stat strong{display:block;font-size:26px;margin-top:7px}.stat em{font-style:normal;color:var(--blue);font-size:11px}
+.hero{background:linear-gradient(135deg,#25121b,#111827 70%);border:1px solid #3b2637;border-radius:20px;padding:19px;margin-bottom:14px;position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:145px;height:145px;border-radius:50%;background:var(--red);filter:blur(75px);opacity:.2;right:-30px;top:-35px}.hero h1{font-size:28px;margin:8px 0}.hero p{color:#c3c6d1;margin:0;font-size:13px;line-height:1.5;max-width:290px}
+.section-head{display:flex;align-items:center;justify-content:space-between}.section-head h2{margin:22px 0 11px}.muted{color:var(--muted)}
+.item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.cover{width:48px;height:48px;border-radius:10px;flex-shrink:0;display:grid;place-items:center;font-weight:900;font-size:15px;background:linear-gradient(135deg,#ef3348,#542b78)}.cover.blue{background:linear-gradient(135deg,#315cff,#141a36)}.cover.gold{background:linear-gradient(135deg,#c38a35,#432b21)}.item-info{min-width:0;flex:1}.item-info b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}.item-info small{color:var(--muted);display:block;margin-top:4px}.heart{border:0;background:none;color:#aab0c0;font-size:22px;padding:8px}.heart.active{color:var(--red)}
+nav{position:fixed;bottom:0;left:0;right:0;background:rgba(15,16,23,.96);backdrop-filter:blur(18px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 5px calc(9px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:none;border:0;color:var(--muted);font-size:10px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:55px}nav button span{font-size:19px}nav button.active{color:var(--red)}
+input{width:100%;padding:14px;border:1px solid var(--line);border-radius:13px;background:var(--panel);color:var(--text);font-size:15px;outline:none}
+.pill{display:inline-block;padding:6px 9px;border-radius:20px;background:#202332;color:#c5c9d5;font-size:11px;margin:4px 4px 0 0}
+.empty{padding:30px 12px;text-align:center;color:var(--muted);background:var(--panel);border-radius:16px;font-size:13px}
+button.primary{background:var(--red);color:white;border:0;border-radius:12px;padding:12px 15px;font-weight:800}
+footer{color:#73798b;text-align:center;font-size:10px;padding:22px 0}
+</style>
+</head>
+<body>
+<header><div class="brand">TRASH<span>STATS</span></div><div class="tag">YOUR MUSIC. YOUR HISTORY.</div></header>
+<main id="app"></main>
+<nav>
+<button class="active" data-page="home"><span>⌂</span>Accueil</button>
+<button data-page="history"><span>◷</span>Écoutes</button>
+<button data-page="search"><span>⌕</span>Recherche</button>
+<button data-page="favorites"><span>♡</span>Favoris</button>
+<button data-page="profile"><span>◉</span>Profil</button>
+</nav>
+<script>
+const tracks=[
+ {title:"FE!N",artist:"Travis Scott",album:"UTOPIA",plays:42,color:""},
+ {title:"2024",artist:"Playboi Carti",album:"Single",plays:36,color:"blue"},
+ {title:"Praise The Lord (Da Shine)",artist:"A$AP Rocky",album:"Testing",plays:29,color:"gold"},
+ {title:"LIKE THAT",artist:"Future, Metro Boomin & Kendrick Lamar",album:"WE DON'T TRUST YOU",plays:24,color:""},
+ {title:"NEW MAGIC WAND",artist:"Tyler, The Creator",album:"IGOR",plays:18,color:"blue"}
+];
+let favorites=JSON.parse(localStorage.getItem("trashstats_favs")||"[]");
+let page="home";
+function save(){localStorage.setItem("trashstats_favs",JSON.stringify(favorites))}
+function trackRow(t,i){let key=t.title+"|"+t.artist,active=favorites.includes(key);return `<div class="item"><div class="cover ${t.color}">${t.artist.split(/[ ,]/)[0].slice(0,2).toUpperCase()}</div><div class="item-info"><b>${t.title}</b><small>${t.artist} · ${t.album}</small></div><button class="heart ${active?"active":""}" onclick="toggleFav('${encodeURIComponent(key)}')" aria-label="Favori">${active?"♥":"♡"}</button></div>`}
+function toggleFav(k){k=decodeURIComponent(k);favorites=favorites.includes(k)?favorites.filter(x=>x!==k):[...favorites,k];save();render()}
+function render(){
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+ const app=document.getElementById("app");
+ if(page==="home") app.innerHTML=`<div class="hero"><div class="eyebrow">TON UNIVERS MUSICAL</div><h1>Ta musique.<br>En chiffres.</h1><p>Retrouve tes écoutes, tes artistes préférés et tes statistiques au même endroit.</p><div><span class="pill">MUSIC TRACKING</span><span class="pill">STATS</span><span class="pill">FAVORITES</span></div></div><div class="grid"><div class="stat"><small>Écoutes suivies</small><strong>149</strong><em>Démo</em></div><div class="stat"><small>Artistes</small><strong>38</strong><em>Démo</em></div><div class="stat"><small>Temps d'écoute</small><strong>9h 42</strong><em>Démo</em></div><div class="stat"><small>Albums</small><strong>56</strong><em>Démo</em></div></div><div class="section-head"><h2>Top morceaux</h2><span class="muted">Tout voir →</span></div><div class="card">${tracks.slice(0,4).map(trackRow).join("")}</div><footer>TRASHSTATS · VERSION CONCEPT</footer>`;
+ if(page==="history") app.innerHTML=`<div class="eyebrow">TON ACTIVITÉ</div><h1>Historique</h1><div class="card"><div class="muted" style="font-size:12px;margin-bottom:8px">RÉCEMMENT ÉCOUTÉS · DONNÉES DE DÉMONSTRATION</div>${tracks.map(trackRow).join("")}</div><p class="muted" style="font-size:12px;line-height:1.5">Cette version affiche des exemples. Le scrobbling automatique et la synchronisation Deezer ne sont pas encore connectés.</p>`;
+ if(page==="search") app.innerHTML=`<div class="eyebrow">EXPLORER</div><h1>Recherche</h1><input id="q" placeholder="Rechercher un morceau ou artiste…" oninput="searchTracks(this.value)"><div id="results" class="card" style="margin-top:14px">${tracks.map(trackRow).join("")}</div>`;
+ if(page==="favorites"){let fav=tracks.filter(t=>favorites.includes(t.title+"|"+t.artist));app.innerHTML=`<div class="eyebrow">TA SÉLECTION</div><h1>Favoris</h1>${fav.length?`<div class="card">${fav.map(trackRow).join("")}</div>`:`<div class="empty">Aucun favori pour le moment.<br>Appuie sur ♡ à côté d'un morceau pour l'ajouter ici.</div>`}`}
+ if(page==="profile") app.innerHTML=`<div class="eyebrow">ESPACE PERSONNEL</div><h1>Profil</h1><div class="card"><div class="cover" style="width:65px;height:65px;border-radius:50%;margin-bottom:13px">TS</div><b>Mon profil TRASHSTATS</b><p class="muted" style="font-size:13px">Ton espace musical personnel.</p><span class="pill">Compte local</span><span class="pill">Version concept</span></div><h2>À venir</h2><div class="card"><p class="muted" style="font-size:13px;line-height:1.8">Connexion musicale · Statistiques détaillées · Classements par période · Calendrier d'écoute · Pages artistes et albums.</p></div>`;
+}
+function searchTracks(q){let res=tracks.filter(t=>(t.title+" "+t.artist+" "+t.album).toLowerCase().includes(q.toLowerCase()));document.getElementById("results").innerHTML=res.length?res.map(trackRow).join(""):`<div class="empty">Aucun résultat.</div>`}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{page=b.dataset.page;render()}));
+render();
+</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script>
+</body></html>

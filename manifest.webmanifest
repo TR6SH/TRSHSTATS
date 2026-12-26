@@ -1,0 +1,9 @@
+{
+  "name": "TRASHSTATS",
+  "short_name": "TRASHSTATS",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#090a0f",
+  "theme_color": "#090a0f",
+  "description": "Your music. Your history."
+}
